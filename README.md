@@ -18,6 +18,8 @@ Claude, the host, works from a script rather than a live AI, so there is no acco
 
 The voice is **Jenny (Dioco)**. It is made live on the computer showing the TV screen, which downloads about 75 MB the first time and then keeps it. Phones never download it. Until it has loaded, or if a TV browser can't manage it, you still get the speech bubbles. **Voice: on/off** is at the top of the TV. To slow the voice down, raise `SPEED` in `js/voice-worker.js`.
 
+**Stuck on "Joining…"?** Newer Android phones block it until you allow **Nearby devices** for your browser: Settings > Apps > your browser > Permissions.
+
 ## Putting it on GitHub Pages
 Push this folder to a repository, then Settings > Pages > Deploy from a branch > `main`, `/ (root)`. There is no build step.
 

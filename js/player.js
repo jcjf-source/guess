@@ -26,11 +26,13 @@ export function startPlayer(app, code) {
       setTimeout(() => { const t = app.querySelector('.wait p'); if (!joined && !stopped && t) t.textContent = stuckTip(); }, 5000);
     };
   }
-  // Phones talk straight to the TV, so being on another network is the usual reason for getting stuck.
+  // Phones talk straight to the TV. Newer Android phones block that until the browser is allowed "Nearby devices"
+  // (this is what stopped a Galaxy Z Fold 8), and otherwise the usual reason is being on another network.
   const stuckTip = () => navigator.connection?.type === 'cellular'
     ? 'Your phone is using mobile data. Turn mobile data off, join the same Wi-Fi as the TV, then try again.'
-    : "Your phone can't reach the TV yet. Turn off mobile data and any VPN, and check you're on the same Wi-Fi as the TV."
-      + (/Android/.test(navigator.userAgent) ? ' On a newer Android phone, you may also need to go to Settings > Apps > your browser > Permissions and allow Nearby devices.' : '');
+    : /Android/.test(navigator.userAgent)
+      ? "Your phone may be blocking the TV. Go to Settings > Apps > your browser > Permissions > Nearby devices and tap Allow, then come back and refresh. Still stuck? Check you're on the same Wi-Fi as the TV, with any VPN off."
+      : "Your phone can't reach the TV yet. Turn off mobile data and any VPN, and check you're on the same Wi-Fi as the TV.";
   function message(title, sub, emoji) { app.innerHTML = h`<main class="view"><div class="wait"><div class="emoji">${emoji}</div><h1>${title}</h1><p>${sub}</p></div></main>`; shown = ''; }
   const banner = on => document.body.classList.toggle('lost', on);
 
