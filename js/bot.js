@@ -1,33 +1,30 @@
 // Claude, your host: the drawing, the voice, and where he stands on the TV.
 import { h, sfx, store, liveAudio } from './util.js';
 
-const RAYS = Array.from({ length: 8 }, (_, i) => i * 45);
+// Everything is built from square blocks: a chunky body, two eyes, stubby arms and four little legs.
+const box = (x, y, w, hh, fill) => h`<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="${fill}"/>`;
+const CLAY = '#d97757', INK = '#1d1b19';
 export const botSVG = ({ mood = 'happy', outfit = '', hat = '' } = {}) => h`<svg class="claude m-${mood} o-${outfit}" viewBox="-12 -34 224 256" aria-hidden="true">
   <g class="whole">
-    <g class="legs" fill="none" stroke="#8f4027" stroke-width="12" stroke-linecap="round"><path d="M80 176v24"/><path d="M121 176v24"/></g>
-    <path d="M52 212c0-11 9-17 20-17h17v17z" fill="#3f7fd6"/><path d="M52 211h38" stroke="#fff" stroke-width="5"/>
-    <path d="M112 184h20v14c12 0 18 6 18 14h-38z" fill="#f2b632"/><path d="M112 190h20" stroke="#b9851a" stroke-width="4"/>
-    <g class="arm left"><path d="M54 148q-34 2-38 26" fill="none" stroke="#c4623f" stroke-width="12" stroke-linecap="round"/><circle cx="15" cy="178" r="11" fill="#fff6e3"/></g>
-    <g class="arm right"><path d="M146 148q34 0 40-32" fill="none" stroke="#c4623f" stroke-width="12" stroke-linecap="round"/><circle cx="187" cy="110" r="11" fill="#fff6e3"/>
-      <g class="only odd-artist-out"><path d="M172 128l28-52" stroke="#7a4a21" stroke-width="6" stroke-linecap="round"/><path d="M197 82l-3-16 14-12 2 20z" fill="#6bbcea"/></g></g>
-    <rect x="46" y="126" width="108" height="58" rx="27" fill="#c4623f"/>
-    <circle cx="86" cy="164" r="5" fill="#f2b632"/><circle cx="101" cy="167" r="5" fill="#6bbcea"/><circle cx="116" cy="164" r="5" fill="#c9a3ec"/>
-    <path d="M100 145l-24-11v22zM100 145l24-11v22z" fill="#c9a3ec"/><circle cx="100" cy="145" r="6" fill="#8d63b8"/>
+    ${[38, 66, 120, 148].map((x, i) => h`<g class="leg" style="--i:${i}">${box(x, 164, 14, 46, CLAY)}</g>`)}
     <g class="head">
-      <g class="antenna"><path d="M100 40q-10-6 0-12t0-12" fill="none" stroke="#8f4027" stroke-width="5"/><g class="spark" stroke="#f2b632" stroke-width="7" stroke-linecap="round">${RAYS.map(a => h`<path d="M100 2v-17" transform="rotate(${a} 100 2)"/>`)}</g></g>
-      <circle cx="26" cy="86" r="13" fill="#2f8f83"/><circle cx="174" cy="86" r="13" fill="#2f8f83"/>
-      <rect x="28" y="36" width="144" height="100" rx="42" fill="#e07f5c"/><rect x="42" y="50" width="116" height="74" rx="30" fill="#fff6e3"/>
-      <circle cx="58" cy="100" r="8" fill="#f7b3a0"/><circle cx="142" cy="100" r="8" fill="#f7b3a0"/>
-      <g class="eyes" stroke="#1d1b19" stroke-width="4"><circle cx="78" cy="78" r="18" fill="#fff"/><circle cx="124" cy="80" r="13" fill="#fff"/><g class="pupils" stroke="none" fill="#1d1b19"><circle cx="81" cy="79" r="8"/><circle cx="125" cy="81" r="6"/></g></g>
-      <g class="brows" stroke="#8f4027" stroke-width="6" stroke-linecap="round"><path d="M62 56l24-5"/><path d="M114 60l20 3"/></g>
-      <g class="mouths" fill="#7a2418"><path class="happy" d="M82 102q20 5 38 0q-4 18-19 18t-19-18z"/><ellipse class="wow" cx="101" cy="110" rx="9" ry="10"/><path class="smirk sad" d="" fill="none"/>
-        <path class="smirk" d="M84 110q22 8 36-6" fill="none" stroke="#7a2418" stroke-width="6" stroke-linecap="round"/><path class="sad" d="M84 115q17-14 34 0" fill="none" stroke="#7a2418" stroke-width="6" stroke-linecap="round"/><ellipse class="talk" cx="101" cy="109" rx="14" ry="9"/></g>
-      <g class="only close-enough"><path d="M100 8l64 20-64 20-64-20z" fill="#1d1b19"/><path d="M154 30v26" stroke="#f2b632" stroke-width="4"/><circle cx="154" cy="60" r="6" fill="#f2b632"/><g fill="none" stroke="#d7263d" stroke-width="6"><circle cx="78" cy="78" r="24"/><circle cx="125" cy="80" r="20"/></g></g>
-      <g class="only fibber"><g class="nose"><rect x="98" y="88" width="78" height="13" rx="6.500" fill="#e07f5c" stroke="#8f4027" stroke-width="3"/><path d="M150 88q0-16 15-17 1 14-15 17z" fill="#23924a"/></g></g>
-      <g class="only odd-artist-out"><path d="M40 42q-8-34 54-36 74-2 66 32-60-14-120 4z" fill="#d7263d"/><path d="M98 6l4-14" stroke="#d7263d" stroke-width="7" stroke-linecap="round"/><path d="M101 101q-14-10-28 2-6 4-10-3M101 101q14-10 28 2 6 4 10-3" fill="none" stroke="#1d1b19" stroke-width="6" stroke-linecap="round"/></g>
-      <g class="only zoomed-in"><path d="M56 104l-32 44" stroke="#7a4a21" stroke-width="12" stroke-linecap="round"/><circle cx="76" cy="78" r="37" fill="#fff" stroke="#8d63b8" stroke-width="9"/><circle class="bigpupil" cx="80" cy="80" r="19" fill="#1d1b19"/><circle cx="87" cy="72" r="6" fill="#fff"/></g>
-      <g class="only party"><path d="M66 42L104-26l34 66q-36-12-72 2z" fill="#c9a3ec"/><path d="M80 18l40 2M92-4l22 2" stroke="#f2b632" stroke-width="7"/><circle cx="104" cy="-26" r="8" fill="#d7263d"/></g>
-      ${hat && h`<text class="silly" x="100" y="38" text-anchor="middle" font-size="58">${hat}</text>`}
+      <g class="arm left">${box(0, 106, 32, 26, CLAY)}</g>
+      <g class="arm right">${box(168, 106, 32, 26, CLAY)}<g class="only odd-artist-out">${box(184, 44, 8, 64, '#7a4a21')}${box(178, 20, 20, 26, '#6bbcea')}</g></g>
+      ${box(28, 62, 144, 112, CLAY)}
+      <g class="eyes" fill="${INK}"><g class="pupils">
+        <g class="look happy sad">${box(60, 88, 14, 28, INK)}${box(126, 88, 14, 28, INK)}</g>
+        <g class="look wow">${box(56, 80, 22, 38, INK)}${box(122, 80, 22, 38, INK)}${box(60, 85, 8, 8, '#fff')}${box(126, 85, 8, 8, '#fff')}</g>
+        <g class="look smirk">${box(60, 88, 14, 28, INK)}${box(120, 100, 26, 9, INK)}</g>
+      </g></g>
+      <g class="look sad">${box(54, 74, 12, 8, INK)}${box(66, 68, 12, 8, INK)}${box(122, 68, 12, 8, INK)}${box(134, 74, 12, 8, INK)}</g>
+      <g class="mouths"><g class="wow">${box(93, 124, 14, 14, INK)}</g><g class="smirk">${box(90, 128, 24, 7, INK)}${box(114, 121, 7, 7, INK)}</g><g class="sad">${box(90, 126, 20, 7, INK)}${box(83, 133, 7, 7, INK)}${box(110, 133, 7, 7, INK)}</g><g class="talk">${box(86, 122, 28, 18, INK)}${box(93, 133, 14, 7, '#ee6a50')}</g></g>
+      ${box(78, 148, 16, 20, '#c9a3ec')}${box(106, 148, 16, 20, '#c9a3ec')}${box(94, 153, 12, 10, '#8d63b8')}
+      <g class="only close-enough">${box(66, 46, 68, 18, INK)}${box(34, 34, 132, 14, INK)}${box(152, 48, 6, 26, '#f2b632')}${box(148, 74, 14, 14, '#f2b632')}<g fill="none" stroke="#d7263d" stroke-width="7"><rect x="47" y="80" width="40" height="42"/><rect x="113" y="80" width="40" height="42"/><path d="M87 98h26"/></g></g>
+      <g class="only fibber"><g class="nose">${box(94, 112, 84, 15, '#a8452a')}${box(150, 98, 8, 14, '#23924a')}${box(158, 92, 14, 12, '#23924a')}</g></g>
+      <g class="only odd-artist-out">${box(28, 48, 132, 16, '#d7263d')}${box(40, 34, 128, 16, '#d7263d')}${box(60, 24, 88, 12, '#d7263d')}${box(98, 10, 9, 16, '#d7263d')}${box(70, 132, 60, 9, INK)}${box(60, 123, 10, 10, INK)}${box(130, 123, 10, 10, INK)}</g>
+      <g class="only zoomed-in">${box(22, 134, 14, 14, '#7a4a21')}${box(8, 148, 14, 14, '#7a4a21')}${box(-6, 162, 14, 14, '#7a4a21')}<rect x="32" y="66" width="70" height="70" fill="#fff" stroke="#8d63b8" stroke-width="10"/><g class="bigpupil">${box(53, 80, 26, 42, INK)}${box(58, 86, 9, 9, '#fff')}</g></g>
+      <g class="only party">${box(66, 46, 68, 18, '#c9a3ec')}${box(76, 28, 48, 18, '#f2b632')}${box(86, 10, 28, 18, '#c9a3ec')}${box(94, -6, 12, 16, '#f2b632')}${box(92, -20, 16, 14, '#d7263d')}</g>
+      ${hat && h`<text class="silly" x="100" y="62" text-anchor="middle" font-size="58">${hat}</text>`}
     </g>
   </g></svg>`;
 

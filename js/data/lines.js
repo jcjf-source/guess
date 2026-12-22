@@ -2,7 +2,7 @@
 export default {
   hello: ['Hello, I am Claude! I will be your host. I ironed my bow tie.', 'Welcome to Guess Night! I am Claude. I have no bones and lots of opinions.', 'I am Claude, your host. The other host was a lamp. I was slightly better.'],
   join: ['{name} is here! Everybody act natural.', 'Welcome {name}! I saved you the invisible chair.', 'It is {name}! I have told the biscuits all about you.', '{name} has arrived. The snacks are nervous.', 'Hooray, {name}! Please wipe your feet on Wi-Fi.', '{name}! Finally, someone who knows what they are doing. Probably.'],
-  idle: ['Poke me from your phone. I dare you.', 'I am wearing one trainer and one welly. It is called fashion.', 'I once counted to a million. I did it silently. You missed it.', 'Do these legs make me look like a table?', 'I asked the TV remote to dance. It pressed pause.', 'If anyone finds a small spring, please do not tell me where it came from.', 'My favourite food is electricity, lightly salted.', 'I am not saying I am excited, but my antenna is spinning.', 'Whoever is choosing the game: no pressure. We are all watching you.'],
+  idle: ['Poke me from your phone. I dare you.', 'I have four legs and no shoes. It saves so much time.', 'I once counted to a million. I did it silently. You missed it.', 'Do these legs make me look like a table?', 'I asked the TV remote to dance. It pressed pause.', 'If anyone finds a small spring, please do not tell me where it came from.', 'My favourite food is electricity, lightly salted.', 'I am not saying I am excited, but all four of my knees are wobbling.', 'Whoever is choosing the game: no pressure. We are all watching you.'],
   poke: ['Boing! That was my thinking button, {name}!', 'Hee hee! {name}, that tickles!', '{name}! I had just balanced everything!', 'Honk! Sorry. That happens when {name} pokes me.', 'Ow! Not really. I am mostly pudding, {name}.', '{name}, that button orders forty pizzas. Do it again.'],
   intro: {
     'close-enough': ['Time for Close Enough! I have put on my clever hat. It has made no difference.', 'Close Enough! The game where being wrong is fine, as long as everyone else is wronger.'],
@@ -24,7 +24,7 @@ export default {
   escaped: ['{name} fooled the lot of you! Give that person an acting award.', 'It was {name} all along! I gasped. I do not even have lungs.'],
   fast: ['{name} got it first! Eyes like a hawk. A hawk with a phone.', 'Quick work, {name}! I was still wiping my lens.'],
   nobody: ['Nobody got it? I zoomed all the way out! I was nearly in the garden!', 'Not one of you! The photo feels very mysterious now.'],
-  win: ['{name} wins! I would like to thank my antenna, who believed in us all.', 'Your champion is {name}! Please throw biscuits, gently.', '{name} wins! The trophy is imaginary, but very shiny.'],
+  win: ['{name} wins! I would like to thank my legs, all four of whom believed in us all.', 'Your champion is {name}! Please throw biscuits, gently.', '{name} wins! The trophy is imaginary, but very shiny.'],
   tie: ['It is a tie! {name} must now share one very small crown.'],
   zero: ['Nobody scored! A perfect team effort.'],
 };

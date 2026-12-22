@@ -199,10 +199,9 @@ legend { margin-bottom: .5rem; }
 
 /* ---------- Claude, your host ---------- */
 .claude { display: block; width: 100%; height: 100%; overflow: visible; }
-.claude .only, .claude .mouths > * { display: none; }
+.claude .only, .claude .mouths > *, .claude .look { display: none; }
 .o-close-enough .close-enough, .o-fibber .fibber, .o-odd-artist-out .odd-artist-out, .o-zoomed-in .zoomed-in, .o-party .party { display: inline; }
-.m-happy .mouths .happy, .m-wow .mouths .wow, .m-smirk .mouths .smirk, .m-sad .mouths .sad { display: inline; }
-.o-close-enough .antenna, .o-odd-artist-out .antenna, .o-party .antenna, .claude:has(.silly) .antenna { display: none; }
+.m-happy .look.happy, .m-wow .look.wow, .m-smirk .look.smirk, .m-sad .look.sad, .m-wow .mouths .wow, .m-smirk .mouths .smirk, .m-sad .mouths .sad { display: inline; }
 #bot { position: fixed; z-index: 5; pointer-events: none; transition: left .8s cubic-bezier(.5,-.3,.4,1.3), top .8s cubic-bezier(.5,-.3,.4,1.3), width .8s, height .8s; }
 #bot.away { visibility: hidden; }
 #bubble { position: fixed; z-index: 6; transform: translateY(-50%); background: var(--paper); color: var(--ink); border-radius: 1.4rem; padding: 1rem 1.4rem; font-size: 1.7rem; font-weight: 700; line-height: 1.2; pointer-events: none; }
@@ -227,17 +226,17 @@ legend { margin-bottom: .5rem; }
 .confetti { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
 .confetti s { position: absolute; top: -1.5rem; width: .7rem; height: 1.1rem; background: var(--c); }
 @media (prefers-reduced-motion: no-preference) {
-  .whole, .head, .spark, .arm, .pupils, .eyes, .nose, .bigpupil, .silly { transform-box: fill-box; }
+  .whole, .head, .leg, .arm, .pupils, .eyes, .nose, .bigpupil, .silly { transform-box: fill-box; }
   .whole { animation: bob 2.6s ease-in-out infinite; transform-origin: 50% 100%; }
   .head { animation: tilt 4.3s ease-in-out infinite; transform-origin: 50% 90%; }
-  .spark { animation: turn 5s linear infinite; transform-origin: center; }
-  .arm.right { animation: wave 1.7s ease-in-out infinite; transform-origin: 0% 100%; }
-  .arm.left { animation: wave 2.3s ease-in-out infinite reverse; transform-origin: 100% 0%; }
+  .leg { animation: scuttle 1.1s calc(var(--i) * -.28s) ease-in-out infinite; transform-origin: 50% 0%; }
+  .talking .leg { animation-duration: .5s; }
+  .arm.right { animation: wave 1.7s ease-in-out infinite; transform-origin: 0% 50%; }
+  .arm.left { animation: wave 2.3s ease-in-out infinite reverse; transform-origin: 100% 50%; }
   .pupils { animation: peer 6s infinite; } .eyes { animation: blink 4.7s infinite; transform-origin: center; }
   .nose { animation: grow 3s ease-in-out infinite; transform-origin: 0% 50%; }
   .bigpupil { animation: peer 3s infinite; } .silly { animation: tilt 1.6s ease-in-out infinite; transform-origin: 50% 100%; }
   .talking .mouths > * { display: none; } .talking .mouths .talk { display: inline; animation: yap .26s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
-  .talking .spark { animation-duration: 1s; }
   #bubble { animation: pop2 .35s ease-out; }
   .a-boing .claude { animation: boing .8s; } .a-spin .claude { animation: spin .9s cubic-bezier(.5,-.4,.4,1.4); } .a-squash .claude { animation: squash .7s; }
   .a-wobble .claude { animation: wobble .9s; } .a-jump .claude { animation: jump 1s; } .a-dance .claude { animation: dance .7s 4; } .a-faint .claude { animation: faint 2.6s; } .a-wave .arm.right { animation-duration: .4s; }
@@ -251,8 +250,8 @@ legend { margin-bottom: .5rem; }
   .confetti s { animation: fall 3.6s var(--d) linear infinite; }
 }
 @keyframes bob { 50% { transform: scaleY(.97) scaleX(1.02); } }
-@keyframes tilt { 25% { transform: rotate(-4deg); } 75% { transform: rotate(5deg); } }
-@keyframes turn { to { transform: rotate(1turn); } }
+@keyframes tilt { 25% { transform: rotate(-2.5deg); } 75% { transform: rotate(2.5deg); } }
+@keyframes scuttle { 0%, 60%, 100% { transform: none; } 30% { transform: scaleY(.72); } }
 @keyframes wave { 50% { transform: rotate(-22deg); } }
 @keyframes peer { 0%, 30%, 100% { transform: none; } 40%, 60% { transform: translate(-7px, 2px); } 70%, 90% { transform: translate(4px, -4px); } }
 @keyframes blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.08); } }
