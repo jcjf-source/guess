@@ -23,8 +23,14 @@ export function startPlayer(app, code) {
       me.avatar = app.querySelector('[name=a]:checked')?.value ?? me.avatar;
       store.set('gn-me', me); stopped = false; tries = 0; keepAwake();
       message('Joining…', '', '📡'); connect();
+      setTimeout(() => { const t = app.querySelector('.wait p'); if (!joined && !stopped && t) t.textContent = stuckTip(); }, 5000);
     };
   }
+  // Phones talk straight to the TV, so being on another network is the usual reason for getting stuck.
+  const stuckTip = () => navigator.connection?.type === 'cellular'
+    ? 'Your phone is using mobile data. Turn mobile data off, join the same Wi-Fi as the TV, then try again.'
+    : "Your phone can't reach the TV yet. Turn off mobile data and any VPN, and check you're on the same Wi-Fi as the TV."
+      + (/Android/.test(navigator.userAgent) ? ' On a newer Android phone, you may also need to go to Settings > Apps > your browser > Permissions and allow Nearby devices.' : '');
   function message(title, sub, emoji) { app.innerHTML = h`<main class="view"><div class="wait"><div class="emoji">${emoji}</div><h1>${title}</h1><p>${sub}</p></div></main>`; shown = ''; }
   const banner = on => document.body.classList.toggle('lost', on);
 
@@ -50,13 +56,13 @@ export function startPlayer(app, code) {
   function lost() {
     if (stopped) return;
     banner(joined); conn = null; clearTimeout(retry);
-    if (!joined && ++tries > 5) { stop(); form("Couldn't reach the TV. Check you're on the same Wi-Fi, then try again."); return; }
+    if (!joined && ++tries > 2) { stop(); form(stuckTip()); return; }
     retry = setTimeout(connect, joined ? 1200 : 1500);
   }
   setInterval(() => {
     if (stopped || !peer) return;
     if (conn?.open) try { conn.send({ t: 'ping' }); } catch { /* handled below */ }
-    if (Date.now() - heard > (joined ? 8000 : 12000)) lost(), heard = Date.now();
+    if (Date.now() - heard > 8000) { if (!joined) tries++; heard = Date.now(); lost(); }
   }, 2000);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && joined && !stopped && Date.now() - heard > 4000) lost();
