@@ -8,7 +8,7 @@ const room = new URLSearchParams(location.search).get('room');
 
 function home() {
   app.innerHTML = h`<main class="home"><div class="homebot">${botSVG({ hat: '🎩' })}</div>
-    <h1>Guess Night</h1>
+    <h1>Game Night</h1>
     <p>Hosted by Claude, who is doing their best. Put this page on the TV. Everyone else joins on their phone.</p>
     <button class="btn big" id="host">Start a room on this screen</button>
     <form id="join">

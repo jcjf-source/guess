@@ -1,4 +1,4 @@
-# Guess Night
+# Game Night
 
 Party games for the TV, with everyone's phone as the controller. Up to 12 players, no accounts and no server.
 

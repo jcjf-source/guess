@@ -26,7 +26,7 @@ export function startHost(app) {
   let peer, playing = null, phase = null, keySeq = Date.now(), busyId = 0, netOk = false;
 
   document.documentElement.className = 'tv';
-  app.innerHTML = h`<header><b class="brand">Guess Night</b><small class="brand voicecredit">Voice: Jenny (Dioco)</small><span class="botslot"></span><span class="bubslot"></span><span id="where"></span><span id="timer" hidden></span>
+  app.innerHTML = h`<header><b class="brand">Game Night</b><small class="brand voicecredit">Voice: Jenny (Dioco)</small><span class="botslot"></span><span class="bubslot"></span><span id="where"></span><span id="timer" hidden></span>
     <span class="tools"><button id="skip" hidden>Skip</button><button id="quit" hidden>End game</button><button id="voice"></button><button id="full">Full screen</button><button id="close">Close room</button></span></header>
     <main id="stage"></main><footer id="strip"></footer>`;
   const $ = id => document.getElementById(id);
