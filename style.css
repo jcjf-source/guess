@@ -106,7 +106,9 @@ mark { background: none; color: var(--game); border-bottom: .09em solid var(--ga
 .many .option i { font-size: 1.1rem; max-width: 5em; }
 
 .studio, .zoom { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.8rem; min-height: 0; height: 100%; }
-.studio .paper { height: 100%; min-height: 0; aspect-ratio: 4 / 3; max-width: 64vw; }
+/* Older TV browsers misjudge an auto column, which put the player list on top of the drawing. 11.6rem is the header, strip and gaps. */
+.studio { --h: min(48vw, calc(100vh - 11.6rem)); grid-template-columns: calc(var(--h) * 4 / 3) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+.studio .paper { width: calc(var(--h) * 4 / 3); height: var(--h); align-self: center; }
 aside { display: flex; flex-direction: column; gap: 1rem; min-width: 0; min-height: 0; justify-content: center; }
 aside h2 { font-size: 2.3rem; overflow-wrap: anywhere; }
 aside > p { color: var(--soft); font-size: 1.2rem; }
