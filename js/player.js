@@ -85,7 +85,7 @@ export function startPlayer(app, code) {
       const s = app.querySelector('#score'); if (s) s.textContent = m.playing ? m.me.score : '';
     } else if (m.t === 'note') {
       const n = app.querySelector('#note'); if (!n) return;
-      n.textContent = m.text; n.className = m.good ? 'good' : 'bad'; n.getAnimations().forEach(a => a.cancel());
+      n.textContent = m.text; n.className = m.good ? 'good' : 'bad'; n.getAnimations?.().forEach(a => a.cancel());
       n.animate([{ transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'none' }], 180);
       const b = app.querySelector('.view .btn'); if (b) b.disabled = false;
     } else if (m.t === 'flush' && m.k === k) screen.flush?.();
@@ -177,7 +177,7 @@ export function startPlayer(app, code) {
           const r = svg.getBoundingClientRect();
           const x = Math.round((e.clientX - r.left) / r.width * 1000), y = Math.round((e.clientY - r.top) / r.height * 750);
           const px = Math.max(0, Math.min(1000, x)), py = Math.max(0, Math.min(750, y));
-          if (pts.length && Math.hypot(px - pts.at(-2), py - pts.at(-1)) < 4) return;
+          if (pts.length && Math.hypot(px - pts[pts.length - 2], py - pts[pts.length - 1]) < 4) return;
           if (pts.length >= 1600) return;
           pts.push(px, py); unsent.push(px, py); line.setAttribute('points', pointsOf(pts));
         };

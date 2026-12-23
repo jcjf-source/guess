@@ -43,7 +43,7 @@ export default {
       await ctx.pause(3);
       show(true); sfx.reveal();
       all.forEach(g => ctx.award(g.p, g.points));
-      const best = byDistance[0], worst = byDistance.at(-1);
+      const best = byDistance[0], worst = byDistance[byDistance.length - 1];
       if (!best) ctx.quip('noguess', {}, { mood: 'sad' });
       else if (off(best) === 0) ctx.quip('exact', { name: best.p.name }, { mood: 'wow', move: 'jump' });
       else if (all.length > 2 && off(worst) > 5 * Math.max(10, Math.abs(item.a)) && !/year/.test(item.q)) ctx.quip('wild', { name: worst.p.name, n: fmt(worst.n) }, { mood: 'smirk', move: 'wobble' });

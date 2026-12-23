@@ -98,7 +98,7 @@ export function createBot(root, onVoice) {
     const mine = turn, secs = readingTime(text);
     if (look.mood !== mood) { look = { ...look, mood }; draw(); }
     act(move);
-    if (show) { bubble.textContent = text; bubble.hidden = false; bubble.getAnimations().forEach(a => { a.cancel(); a.play(); }); }
+    if (show) { bubble.textContent = text; bubble.hidden = false; bubble.getAnimations?.().forEach(a => { a.cancel(); a.play(); }); }
     el.classList.add('talking');
     return new Promise(done => {
       const finish = () => { if (mine !== turn) return done(); el.classList.remove('talking'); done(); hide = setTimeout(() => { if (mine === turn) bubble.hidden = true; }, 2500); };

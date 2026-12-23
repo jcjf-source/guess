@@ -87,6 +87,8 @@ export const sfx = {
   silly: () => [392, 370, 392, 523, 392, 659].forEach((f, i) => note(f, i * 0.13, 0.16, 'sawtooth', 0.05)),
   win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => note(f, i * 0.12, 0.35)),
 };
+// A sound that won't play must never stop the game.
+for (const [name, play] of Object.entries(sfx)) sfx[name] = () => { try { play(); } catch (e) { console.warn('sound', e); } };
 
 export async function keepAwake() {
   const lock = () => { if (document.visibilityState === 'visible') navigator.wakeLock?.request('screen').catch(() => {}); };

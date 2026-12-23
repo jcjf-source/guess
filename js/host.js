@@ -23,7 +23,7 @@ export function startHost(app) {
   const cfg = { game: 'close-enough', length: 'normal', pace: 'normal', ...store.get('gn-cfg', {}) };
   if (!GAMES.some(g => g.id === cfg.game)) cfg.game = GAMES[0].id;
   let greeted = false, lastChat = Date.now(), lastPoke = 0;
-  let peer, playing = null, phase = null, keySeq = Date.now(), busyId = 0, netOk = false;
+  let crash = '', peer, playing = null, phase = null, keySeq = Date.now(), busyId = 0, netOk = false;
 
   document.documentElement.className = 'tv';
   app.innerHTML = h`<header><b class="brand">Game Night</b><small class="brand voicecredit">Voice: Jenny (Dioco)</small><span class="botslot"></span><span class="bubslot"></span><span id="where"></span><span id="timer" hidden></span>
@@ -151,7 +151,7 @@ export function startHost(app) {
     const game = GAMES.find(g => g.id === cfg.game), here = online();
     const need = game.min - here.length;
     app.classList.remove('playing');
-    $('where').textContent = ''; $('timer').hidden = true; $('skip').hidden = $('quit').hidden = true; $('close').hidden = false;
+    $('where').textContent = crash; $('timer').hidden = true; $('skip').hidden = $('quit').hidden = true; $('close').hidden = false;
     document.body.style.setProperty('--game', game.color);
     const seg = (key, options) => h`<div class="seg">${Object.keys(options).map(o => h`<button data-set="${key}" data-v="${o}" aria-pressed="${cfg[key] === o}">${o}</button>`)}</div>`;
     $('stage').innerHTML = h`<div class="lobby">
@@ -293,7 +293,7 @@ export function startHost(app) {
   async function play() {
     const game = GAMES.find(g => g.id === cfg.game);
     if (online().length < game.min) return;
-    playing = {}; players.forEach(p => { p.score = 0; });
+    crash = ''; playing = {}; players.forEach(p => { p.score = 0; });
     $('skip').hidden = $('quit').hidden = false; $('close').hidden = true;
     try {
       ctx.where(game.name);
@@ -308,7 +308,8 @@ export function startHost(app) {
       await game.run(ctx);
       await podium(game);
     } catch (e) {
-      if (!(e instanceof Quit)) { console.error(e); }
+      // A TV has no console, so the lobby shows what went wrong.
+      if (!(e instanceof Quit)) { console.error(e); crash = `The game stopped. ${e} (Chrome ${navigator.userAgent.match(/Chrome\/(\d+)/)?.[1] ?? 'unknown'})`; }
     }
     playing = null; phase = null; lastChat = Date.now(); bot.hush(); bot.away(false); bot.wear(); save(); lobby();
   }
