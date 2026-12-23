@@ -23,6 +23,7 @@ export const botSVG = ({ mood = 'happy', outfit = '', hat = '' } = {}) => h`<svg
       <g class="only fibber"><g class="nose">${box(94, 112, 84, 15, '#a8452a')}${box(150, 98, 8, 14, '#23924a')}${box(158, 92, 14, 12, '#23924a')}</g></g>
       <g class="only odd-artist-out">${box(28, 48, 132, 16, '#d7263d')}${box(40, 34, 128, 16, '#d7263d')}${box(60, 24, 88, 12, '#d7263d')}${box(98, 10, 9, 16, '#d7263d')}${box(70, 132, 60, 9, INK)}${box(60, 123, 10, 10, INK)}${box(130, 123, 10, 10, INK)}</g>
       <g class="only zoomed-in">${box(22, 134, 14, 14, '#7a4a21')}${box(8, 148, 14, 14, '#7a4a21')}${box(-6, 162, 14, 14, '#7a4a21')}<rect x="32" y="66" width="70" height="70" fill="#fff" stroke="#8d63b8" stroke-width="10"/><g class="bigpupil">${box(53, 80, 26, 42, INK)}${box(58, 86, 9, 9, '#fff')}</g></g>
+      <g class="only same-brain">${box(52, 38, 96, 26, '#f29bb2')}${box(62, 22, 76, 18, '#f29bb2')}${box(78, 10, 44, 14, '#f29bb2')}${box(96, 10, 8, 54, '#c9607e')}${box(66, 34, 20, 7, '#c9607e')}${box(114, 34, 20, 7, '#c9607e')}${box(60, 50, 24, 7, '#c9607e')}${box(116, 50, 24, 7, '#c9607e')}</g>
       <g class="only party">${box(66, 46, 68, 18, '#c9a3ec')}${box(76, 28, 48, 18, '#f2b632')}${box(86, 10, 28, 18, '#c9a3ec')}${box(94, -6, 12, 16, '#f2b632')}${box(92, -20, 16, 14, '#d7263d')}</g>
       ${hat && h`<text class="silly" x="100" y="62" text-anchor="middle" font-size="58">${hat}</text>`}
     </g>

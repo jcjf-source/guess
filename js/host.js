@@ -5,9 +5,10 @@ import lines from './data/lines.js';
 import closeEnough from './games/close-enough.js';
 import fibber from './games/fibber.js';
 import oddArtist from './games/odd-artist.js';
+import sameBrain from './games/same-brain.js';
 import zoomedIn from './games/zoomed-in.js';
 
-export const GAMES = [closeEnough, fibber, oddArtist, zoomedIn];
+export const GAMES = [closeEnough, fibber, oddArtist, zoomedIn, sameBrain];
 export const PREFIX = 'guess-night-7q-';
 const COLORS = ['#d7263d', '#1b7fd1', '#23924a', '#e07a00', '#8338c4', '#00959c', '#d6348f', '#7a4a21', '#3d4fd6', '#6f8a00', '#5b6470', '#111111'];
 const LENGTHS = { short: 0.5, normal: 1, long: 1.75 };
