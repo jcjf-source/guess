@@ -54,6 +54,7 @@ export function matches(guess, answer) {
 }
 
 // ---- Drawings: a stroke is {c: colour, p: [x,y,x,y,...]} on a 1000 x 750 page ----
+export const INKS = ['#1d1b19', '#d7263d', '#1b7fd1', '#23924a', '#f2a900', '#7a4a21'];
 export const pointsOf = p => { let s = ''; for (let i = 0; i < p.length; i += 2) s += `${p[i]},${p[i + 1]} `; return p.length === 2 ? s + s : s; };
 export const drawing = (strokes, badges) => h`<svg class="paper" viewBox="0 0 1000 750">
   ${strokes.map(s => h`<polyline points="${pointsOf(s.p)}" stroke="${s.c}"/>`)}

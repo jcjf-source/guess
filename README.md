@@ -7,6 +7,7 @@ Party games for the TV, with everyone's phone as the controller. Up to 12 player
 - **Odd Artist Out**: one of you is only pretending to know the word (3+)
 - **Zoomed In**: name the photo before it zooms out (2+)
 - **Same Brain**: give the answer everyone else will give (2+)
+- **Doodle Guess**: draw a word while everyone races to guess it; harder words multiply the points (3+)
 
 ## Playing
 1. Open the site on the TV (or a laptop plugged into it) and choose **Start a room on this screen**.
@@ -30,7 +31,7 @@ Push this folder to a repository, then Settings > Pages > Deploy from a branch >
 `npx serve` (or `python -m http.server`) in this folder. Opening `index.html` directly will not work.
 
 ## Adding your own content
-Edit the lists in `js/data/`. For Zoomed In, put a picture in `photos/` and add a line to `js/data/photos.js`; `focus` is where the zoom starts, as % across and % down. For Same Brain, list different words for the same answer together in `js/data/same-brain.js`, like `'tv|telly'`. Anything you publish on GitHub Pages can be seen by anyone, so think twice before adding family photos.
+Edit the lists in `js/data/`. For Zoomed In, put a picture in `photos/` and add a line to `js/data/photos.js`; `focus` is where the zoom starts, as % across and % down. For Same Brain, list different words for the same answer together in `js/data/same-brain.js`, like `'tv|telly'`. Doodle Guess words work the same way, in `js/data/doodles.js`. Anything you publish on GitHub Pages can be seen by anyone, so think twice before adding family photos.
 
 Photo credits are in `photos/CREDITS.md`.
 

@@ -1,5 +1,5 @@
 // A phone. It shows whatever view the TV sends and sends answers back.
-import { h, store, keepAwake, drawing, pointsOf } from './util.js';
+import { h, store, keepAwake, drawing, pointsOf, INKS } from './util.js';
 import { botSVG } from './bot.js';
 import { PREFIX } from './host.js';
 
@@ -132,6 +132,13 @@ export function startPlayer(app, code) {
     b.oncontextmenu = e => e.preventDefault();
   };
 
+  // Where a finger is on the 1000 x 750 page.
+  const spot = (svg, e) => {
+    const r = svg.getBoundingClientRect(), on = (at, size, max) => Math.max(0, Math.min(max, Math.round(at / size * max)));
+    return [on(e.clientX - r.left, r.width, 1000), on(e.clientY - r.top, r.height, 750)];
+  };
+  const newLine = (svg, colour) => { const l = document.createElementNS('http://www.w3.org/2000/svg', 'polyline'); l.setAttribute('stroke', colour); svg.appendChild(l); return l; };
+
   const poker = h`<button id="poke" class="poke">${botSVG()}<span>Poke Claude</span></button>`;
   const views = {
     wait: { html: v => h`<div class="wait"><div class="emoji">${v.emoji}</div><h1>${v.title}</h1><p>${v.sub}</p></div>${v.cat && peek(v)}`, wire: () => wirePeek() },
@@ -158,7 +165,7 @@ export function startPlayer(app, code) {
       wire: typed(val => ({ text: val }), true),
     },
     pick: {
-      html: v => h`<h2>${v.q}</h2><div class="picks">${v.opts.map(o => h`<button data-id="${o.id}" ${o.c ? h`style="--c:${o.c}" class="who"` : ''}>${o.a && h`<i>${o.a}</i>`}<span>${o.label}</span></button>`)}</div><p id="note"></p>`,
+      html: v => h`<h2>${v.q}</h2><div class="picks">${v.opts.map(o => h`<button data-id="${o.id}" ${o.c ? h`style="--c:${o.c}" class="who"` : ''}>${o.a && h`<i>${o.a}</i>`}<span>${o.label}</span>${o.tag && h`<em>${o.tag}</em>`}</button>`)}</div><p id="note"></p>`,
       wire: () => app.querySelectorAll('[data-id]').forEach(b => b.onclick = () => answer({ id: b.dataset.id })),
     },
     secret: {
@@ -170,13 +177,10 @@ export function startPlayer(app, code) {
       html: v => h`<h2>Your turn! Draw one line</h2><div class="canvas" id="canvas">${drawing(v.strokes)}</div><div class="row"><button class="btn soft" id="redo" disabled>Redo</button><button class="btn" id="keep" disabled>Keep it</button></div>${peek(v)}`,
       wire: v => {
         wirePeek();
-        const svg = $('#canvas svg'), line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
-        line.setAttribute('stroke', v.color); svg.append(line);
+        const svg = $('#canvas svg'), line = newLine(svg, v.color);
         let pts = [], unsent = [], pen = null, finished = false;
         const add = e => {
-          const r = svg.getBoundingClientRect();
-          const x = Math.round((e.clientX - r.left) / r.width * 1000), y = Math.round((e.clientY - r.top) / r.height * 750);
-          const px = Math.max(0, Math.min(1000, x)), py = Math.max(0, Math.min(750, y));
+          const [px, py] = spot(svg, e);
           if (pts.length && Math.hypot(px - pts[pts.length - 2], py - pts[pts.length - 1]) < 4) return;
           if (pts.length >= 1600) return;
           pts.push(px, py); unsent.push(px, py); line.setAttribute('points', pointsOf(pts));
@@ -188,6 +192,30 @@ export function startPlayer(app, code) {
         svg.onpointerup = svg.onpointercancel = e => { if (e.pointerId !== pen) return; pen = null; finished = true; flushInk(); $('#redo').disabled = $('#keep').disabled = false; };
         $('#redo').onclick = () => { pts = []; unsent = []; finished = false; line.setAttribute('points', ''); answer({ redo: 1 }); $('#redo').disabled = $('#keep').disabled = true; };
         $('#keep').onclick = () => { flushInk(); answer({ keep: 1 }); };
+      },
+    },
+
+    // Doodle Guess: as many lines as you like, in any colour.
+    doodle: {
+      html: v => h`<h2>Draw: <mark>${v.word}</mark></h2><div class="canvas" id="canvas">${drawing(v.strokes)}</div>
+        <div class="inks">${INKS.map((c, i) => h`<button data-ink="${i}" aria-pressed="${i === 0}" aria-label="Colour ${i + 1}" style="--c:${c}"></button>`)}</div>
+        <div class="row"><button class="btn soft" id="undo">Undo</button><button class="btn soft" id="clear">Clear</button></div><p id="note">No letters or numbers!</p>`,
+      wire: () => {
+        const svg = $('#canvas svg');
+        let ink = 0, pen = null, line, pts = [], unsent = [], start = false;
+        const flushInk = () => { if (unsent.length) { answer({ ink: unsent, c: ink, start }); unsent = []; start = false; } };
+        const add = e => {
+          const [x, y] = spot(svg, e);
+          if (pts.length && Math.hypot(x - pts[pts.length - 2], y - pts[pts.length - 1]) < 4) return;
+          pts.push(x, y); unsent.push(x, y); line.setAttribute('points', pointsOf(pts));
+        };
+        const timer = setInterval(() => { if (!svg.isConnected) clearInterval(timer); else flushInk(); }, 60);
+        svg.onpointerdown = e => { e.preventDefault(); if (pen !== null) return; pen = e.pointerId; svg.setPointerCapture(pen); pts = []; start = true; line = newLine(svg, INKS[ink]); add(e); };
+        svg.onpointermove = e => { if (e.pointerId === pen) (e.getCoalescedEvents?.() ?? [e]).forEach(add); };
+        svg.onpointerup = svg.onpointercancel = e => { if (e.pointerId === pen) { flushInk(); pen = null; } };
+        app.querySelectorAll('[data-ink]').forEach(b => b.onclick = () => { if (pen !== null) return; ink = Number(b.dataset.ink); app.querySelectorAll('[data-ink]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+        $('#undo').onclick = () => { if (pen !== null || !svg.lastElementChild) return; svg.lastElementChild.remove(); answer({ undo: 1 }); };
+        $('#clear').onclick = () => { if (pen !== null) return; svg.innerHTML = ''; answer({ clear: 1 }); };
       },
     },
   };
