@@ -58,7 +58,10 @@ export function createBot(root, onVoice) {
 
   // The voice is made in a worker (see voice-worker.js) and played here. A line needed now always goes
   // ahead of lines being prepared for later, and if several are waiting only the newest matters.
-  const worker = new Worker(new URL('./voice-worker.js', import.meta.url), { type: 'module' });
+  // Some TV browsers refuse to start one. The game must carry on without a voice.
+  let worker;
+  try { worker = new Worker(new URL('./voice-worker.js', import.meta.url), { type: 'module' }); }
+  catch (e) { console.warn('voice', e); worker = {}; setTimeout(() => report('failed')); }
   const made = new Map(), later = [];
   let status = 'loading', busy = null, urgent = null, playing = null;
   const next = () => {
