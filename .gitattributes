@@ -2,3 +2,4 @@
 *.wasm binary
 * text=auto eol=lf
 *.jpg binary
+*.mp3 binary

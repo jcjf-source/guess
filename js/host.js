@@ -31,13 +31,15 @@ export function startHost(app) {
     <main id="stage"></main><footer id="strip"></footer>`;
   const $ = id => document.getElementById(id);
   let voiceState = 'loading', voicePct = 0;
-  const bot = createBot(app, (state, pct = 0) => { voiceState = state; voicePct = pct; showVoice(); if (state === 'ready') greet(); }), bags = {}, introduced = new Set();
+  const bot = createBot(app, (state, pct = 0) => { voiceState = state; voicePct = pct; showVoice(); }), bags = {}, introduced = new Set();
   // Works through every line before repeating one.
   const line = (key, fill = {}, list = lines[key]) => {
     if (!bags[key]?.length) bags[key] = shuffle(list);
-    return bags[key].pop().replace(/\{(\w+)\}/g, (_, k) => fill[k] ?? '');
+    const original = bags[key].pop(), text = original.replace(/\{(\w+)\}/g, (_, k) => fill[k] ?? '');
+    if (text !== original) bot.cameFrom(text, original);
+    return text;
   };
-  function showVoice() { $('voice').textContent = !bot.voiceOn ? 'Voice: off' : voiceState === 'loading' ? `Voice: loading ${voicePct}%` : voiceState === 'failed' ? 'Voice: not available' : 'Voice: on'; }
+  function showVoice() { $('voice').textContent = !bot.voiceOn ? 'Voice: off' : voiceState === 'loading' ? `Voice: loading ${voicePct}%` : voiceState === 'failed' ? 'Voice: on (recorded)' : 'Voice: on'; }
   function greet() { if (!playing && netOk) bot.say(line('hello'), { move: 'boing' }); }
   $('voice').onclick = () => { bot.toggleVoice(); showVoice(); };
   showVoice();
@@ -45,7 +47,7 @@ export function startHost(app) {
   $('skip').onclick = () => control('skip');
   $('quit').onclick = () => control('quit');
   $('close').onclick = () => { sessionStorage.removeItem('gn-room'); location.replace(location.pathname + location.search); };
-  addEventListener('pointerdown', wakeAudio); addEventListener('keydown', wakeAudio);
+  addEventListener('pointerdown', wakeAudio); addEventListener('keydown', wakeAudio); addEventListener('click', wakeAudio);
   wakeAudio(); keepAwake();
 
   function newCode() { return Array.from({ length: 4 }, () => 'BCDFGHJKLMNPQRSTVWXZ'[Math.floor(Math.random() * 20)]).join(''); }

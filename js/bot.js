@@ -29,6 +29,10 @@ export const botSVG = ({ mood = 'happy', outfit = '', hat = '' } = {}) => h`<svg
   </g></svg>`;
 
 const speakable = text => text.replace(/[^\p{L}\p{N}\p{P}\s£+°]/gu, '').replace(/_{2,}/g, 'hmm hmm hmm');
+// Recorded lines in voice/, for TVs that can't make the voice live. Names can't be recorded ahead, so a
+// sentence with a {gap} is left out and he says the rest. Each file is named after a hash of its words.
+export const recordable = line => speakable(/\{\w+\}/.test(line) ? line.match(/[^.!?]+[.!?]*\s*/g).filter(s => !/\{\w+\}/.test(s)).join('') : line).trim();
+export const clipName = words => { let n = 2166136261; for (const c of words) n = Math.imul(n ^ c.codePointAt(0), 16777619) >>> 0; return `${n.toString(16).padStart(8, '0')}.mp3`; };
 export const readingTime = text => Math.max(2.4, text.length * 0.068 + 1);
 
 export function createBot(root, onVoice) {
@@ -62,7 +66,18 @@ export function createBot(root, onVoice) {
   let worker;
   try { worker = new Worker(new URL('./voice-worker.js', import.meta.url), { type: 'module' }); }
   catch (e) { console.warn('voice', e); worker = {}; setTimeout(() => report('failed')); }
-  const made = new Map(), later = [];
+  const made = new Map(), later = [], player = new Audio(), originals = new Map();
+  // Plays the recording of a line. Resolves to false if there isn't one or the TV won't play it.
+  const playClip = text => new Promise(done => {
+    const words = recordable(originals.get(text) ?? text);
+    if (!words) return done(false);
+    const over = ok => { clearTimeout(stuck); player.onended = player.onerror = null; done(ok); };
+    const stuck = setTimeout(() => { player.pause(); over(false); }, readingTime(words) * 3000);
+    player.onended = () => over(true); player.onerror = () => over(false);
+    playing = { stop() { player.pause(); over(true); } };
+    player.src = new URL(`../voice/${clipName(words)}`, import.meta.url).href;
+    player.play()?.catch(() => over(false));
+  });
   let status = 'loading', busy = null, urgent = null, playing = null;
   const next = () => {
     if (busy || status !== 'ready') return;
@@ -103,8 +118,9 @@ export function createBot(root, onVoice) {
     return new Promise(done => {
       const finish = () => { if (mine !== turn) return done(); el.classList.remove('talking'); done(); hide = setTimeout(() => { if (mine === turn) bubble.hidden = true; }, 2500); };
       const read = new Promise(r => setTimeout(r, secs * 1000));
-      if (!aloud || !voiceOn || status !== 'ready' || !liveAudio()) { read.then(finish); return; }
+      if (!aloud || !voiceOn) { read.then(finish); return; }
       const least = new Promise(r => setTimeout(r, secs * 600));
+      if (status !== 'ready' || !liveAudio()) { playClip(text).then(ok => (ok ? least : read).then(finish)); return; }
       makeVoice(speakable(text)).then(sound => {
         const out = liveAudio();
         if (mine !== turn) return done();
@@ -122,6 +138,8 @@ export function createBot(root, onVoice) {
   draw();
   return {
     say, place, hush, prepare,
+    // Remembers which line a filled-in one came from, to find its recording.
+    cameFrom(text, original) { originals.set(text, original); },
     move: act,
     wear(outfit = '', hat = '') { look = { ...look, outfit, hat }; draw(); },
     away(yes) { el.classList.toggle('away', yes); },

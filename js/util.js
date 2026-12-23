@@ -62,7 +62,7 @@ export const drawing = (strokes, badges) => h`<svg class="paper" viewBox="0 0 10
 
 // ---- Sounds, made on the fly so there are no files to load ----
 let audio;
-export const wakeAudio = () => { try { audio ??= new AudioContext(); audio.resume(); } catch { /* silent */ } };
+export const wakeAudio = () => { try { audio ??= new (window.AudioContext ?? window.webkitAudioContext)(); audio.resume(); } catch { /* silent */ } };
 export const liveAudio = () => audio?.state === 'running' ? audio : null;
 const note = (freq, at, len, type = 'triangle', vol = 0.13) => {
   if (!audio || audio.state !== 'running') return;

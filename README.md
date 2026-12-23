@@ -14,9 +14,9 @@ Party games for the TV, with everyone's phone as the controller. Up to 12 player
 
 Phones talk straight to the TV over WebRTC; the free PeerJS service introduces them. Everyone should be on the same Wi-Fi, and not a "guest" network, as those often stop devices talking to each other.
 
-Claude, the host, works from a script rather than a live AI, so there is no account and no cost. Edit the jokes in `js/data/lines.js`, and the new ones will be spoken too.
+Claude, the host, works from a script rather than a live AI, so there is no account and no cost. Edit the jokes in `js/data/lines.js`, and the new ones will be spoken too, as long as the screen can make the voice live (see below).
 
-The voice is **Jenny (Dioco)**. It is made live on the computer showing the TV screen, which downloads about 75 MB the first time and then keeps it. Phones never download it. Until it has loaded, or if a TV browser can't manage it, you still get the speech bubbles. **Voice: on/off** is at the top of the TV. To slow the voice down, raise `SPEED` in `js/voice-worker.js`.
+The voice is **Jenny (Dioco)**. It is made live on the computer showing the TV screen, which downloads about 75 MB the first time and then keeps it. Phones never download it. Until it has loaded, or if a TV browser can't manage it, recordings in `voice/` are played instead. Those leave out sentences with a player's name in, and lines you add or change have no recording, so on such a TV they only appear in the speech bubble. If there is no sound at all, click once anywhere on the TV page: browsers stay silent until you do. **Voice: on/off** is at the top of the TV. To slow the voice down, raise `SPEED` in `js/voice-worker.js`.
 
 **Stuck on "Joining…"?** Newer Android phones block it until you allow **Nearby devices** for your browser: Settings > Apps > your browser > Permissions.
 
