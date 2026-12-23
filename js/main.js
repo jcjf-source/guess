@@ -23,7 +23,7 @@ function home() {
       <label for="code">Joining on a phone? Type the code from the TV</label>
       <div class="row"><input id="code" class="field code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD">
       <button class="btn">Join</button></div>
-    </form><small class="voicecredit">Voice: Jenny (Dioco)</small></main>`;
+    </form><small class="voicecredit">Voices: Jenny (Dioco), VCTK (CC BY 4.0)</small></main>`;
   document.getElementById('host').onclick = () => { history.replaceState(null, '', '#host'); host(); };
   document.getElementById('join').onsubmit = e => {
     e.preventDefault();

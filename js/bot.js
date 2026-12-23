@@ -36,10 +36,14 @@ export const recordable = line => speakable(/\{\w+\}/.test(line) ? line.match(/[
 export const clipName = words => { let n = 2166136261; for (const c of words) n = Math.imul(n ^ c.codePointAt(0), 16777619) >>> 0; return `${n.toString(16).padStart(8, '0')}.mp3`; };
 export const readingTime = text => Math.max(2.4, text.length * 0.068 + 1);
 
+// Jenny speaks live, with recordings as a backup. The gent only has recordings, in voice/gent/.
+export const VOICES = ['jenny', 'gent', 'off'];
+
 export function createBot(root, onVoice) {
   root.insertAdjacentHTML('beforeend', h`<div id="bot"></div><div id="bubble" hidden></div>`);
   const el = root.querySelector('#bot'), bubble = root.querySelector('#bubble');
-  let look = {}, voiceOn = store.get('gn-voice', true), turn = 0, hide;
+  let look = {}, voice = store.get('gn-voice', 'jenny'), turn = 0, hide;
+  if (!VOICES.includes(voice)) voice = voice === false ? 'off' : 'jenny'; // it used to be just on or off
 
   // He walks between ".botslot" spaces: one on the stage if there is one, otherwise the one in the header.
   function place() {
@@ -76,7 +80,7 @@ export function createBot(root, onVoice) {
     const stuck = setTimeout(() => { player.pause(); over(false); }, readingTime(words) * 3000);
     player.onended = () => over(true); player.onerror = () => over(false);
     playing = { stop() { player.pause(); over(true); } };
-    player.src = new URL(`../voice/${clipName(words)}`, import.meta.url).href;
+    player.src = new URL(`../voice/${voice === 'gent' ? 'gent/' : ''}${clipName(words)}`, import.meta.url).href;
     player.play()?.catch(() => over(false));
   });
   let status = 'loading', busy = null, urgent = null, playing = null;
@@ -103,7 +107,7 @@ export function createBot(root, onVoice) {
     urgent?.done(null); urgent = { text, done }; next();
   });
   function prepare(...texts) {
-    if (!voiceOn) return;
+    if (voice !== 'jenny') return;
     for (const t of texts.map(speakable)) if (!made.has(t) && !later.some(j => j.text === t)) later.push({ text: t });
     next();
   }
@@ -119,9 +123,9 @@ export function createBot(root, onVoice) {
     return new Promise(done => {
       const finish = () => { if (mine !== turn) return done(); el.classList.remove('talking'); done(); hide = setTimeout(() => { if (mine === turn) bubble.hidden = true; }, 2500); };
       const read = new Promise(r => setTimeout(r, secs * 1000));
-      if (!aloud || !voiceOn) { read.then(finish); return; }
+      if (!aloud || voice === 'off') { read.then(finish); return; }
       const least = new Promise(r => setTimeout(r, secs * 600));
-      if (status !== 'ready' || !liveAudio()) { playClip(text).then(ok => (ok ? least : read).then(finish)); return; }
+      if (voice === 'gent' || status !== 'ready' || !liveAudio()) { playClip(text).then(ok => (ok ? least : read).then(finish)); return; }
       makeVoice(speakable(text)).then(sound => {
         const out = liveAudio();
         if (mine !== turn) return done();
@@ -144,8 +148,8 @@ export function createBot(root, onVoice) {
     move: act,
     wear(outfit = '', hat = '') { look = { ...look, outfit, hat }; draw(); },
     away(yes) { el.classList.toggle('away', yes); },
-    get voiceOn() { return voiceOn; },
-    toggleVoice() { voiceOn = !voiceOn; store.set('gn-voice', voiceOn); if (!voiceOn) quiet(); },
+    get voice() { return voice; },
+    setVoice(v) { if (!VOICES.includes(v)) return; voice = v; store.set('gn-voice', v); quiet(); },
     poke(name, line) { sfx.boing(); say(line, { mood: 'wow', move: ['spin', 'boing', 'squash', 'wobble'][Math.floor(Math.random() * 4)] }); },
   };
 }

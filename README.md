@@ -17,7 +17,9 @@ Phones talk straight to the TV over WebRTC; the free PeerJS service introduces t
 
 Claude, the host, works from a script rather than a live AI, so there is no account and no cost. Edit the jokes in `js/data/lines.js`, and the new ones will be spoken too, as long as the screen can make the voice live (see below).
 
-The voice is **Jenny (Dioco)**. It is made live on the computer showing the TV screen, which downloads about 75 MB the first time and then keeps it. Phones never download it. Until it has loaded, or if a TV browser can't manage it, recordings in `voice/` are played instead. Those leave out sentences with a player's name in, and lines you add or change have no recording, so on such a TV they only appear in the speech bubble. If there is no sound at all, click once anywhere on the TV page: browsers stay silent until you do. **Voice: on/off** is at the top of the TV. To slow the voice down, raise `SPEED` in `js/voice-worker.js`.
+There are two voices, **Jenny** and **the gent**. Swap them with the **Voice** button at the top of the TV at any time, or from the first player's phone while choosing a game.
+
+The gent only has recordings (`voice/gent/`), so he never says names, and lines you add or change are silent until recorded. Jenny is **Jenny (Dioco)**. Her voice is made live on the computer showing the TV screen, which downloads about 75 MB the first time and then keeps it. Phones never download it. Until it has loaded, or if a TV browser can't manage it, recordings in `voice/` are played instead. Those leave out sentences with a player's name in, and lines you add or change have no recording, so on such a TV they only appear in the speech bubble. If there is no sound at all, click once anywhere on the TV page: browsers stay silent until you do. To slow Jenny down, raise `SPEED` in `js/voice-worker.js`.
 
 **Stuck on "Joining…"?** Newer Android phones block it until you allow **Nearby devices** for your browser: Settings > Apps > your browser > Permissions.
 
@@ -32,4 +34,4 @@ Edit the lists in `js/data/`. For Zoomed In, put a picture in `photos/` and add 
 
 Photo credits are in `photos/CREDITS.md`.
 
-Voice credits and licences are in `vendor/voice/CREDITS.md`. Keep the "Voice: Jenny (Dioco)" credit on screen, as her licence asks for it. The part that works out pronunciation includes eSpeak NG (GNU GPL v3), which matters if you ever want to release this as closed source.
+Voice credits and licences are in `vendor/voice/CREDITS.md`. Keep the "Voices" credit on screen, as both licences ask for one. The part that works out pronunciation includes eSpeak NG (GNU GPL v3), which matters if you ever want to release this as closed source.

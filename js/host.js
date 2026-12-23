@@ -1,6 +1,6 @@
 // The TV. It owns all game state; phones only show what it sends them.
 import { h, shuffle, sfx, store, wakeAudio, keepAwake, fmt } from './util.js';
-import { createBot, readingTime, STUNTS, confetti } from './bot.js';
+import { createBot, readingTime, STUNTS, VOICES, confetti } from './bot.js';
 import lines from './data/lines.js';
 import closeEnough from './games/close-enough.js';
 import fibber from './games/fibber.js';
@@ -27,7 +27,7 @@ export function startHost(app) {
   let crash = '', peer, playing = null, phase = null, keySeq = Date.now(), busyId = 0, netOk = false;
 
   document.documentElement.className = 'tv';
-  app.innerHTML = h`<header><b class="brand">Game Night</b><small class="brand voicecredit">Voice: Jenny (Dioco)</small><span class="botslot"></span><span class="bubslot"></span><span id="where"></span><span id="timer" hidden></span>
+  app.innerHTML = h`<header><b class="brand">Game Night</b><small class="brand voicecredit">Voices: Jenny (Dioco), VCTK (CC BY 4.0)</small><span class="botslot"></span><span class="bubslot"></span><span id="where"></span><span id="timer" hidden></span>
     <span class="tools"><button id="skip" hidden>Skip</button><button id="quit" hidden>End game</button><button id="voice"></button><button id="full">Full screen</button><button id="close">Close room</button></span></header>
     <main id="stage"></main><footer id="strip"></footer>`;
   const $ = id => document.getElementById(id);
@@ -40,9 +40,14 @@ export function startHost(app) {
     if (text !== original) bot.cameFrom(text, original);
     return text;
   };
-  function showVoice() { $('voice').textContent = !bot.voiceOn ? 'Voice: off' : voiceState === 'loading' ? `Voice: loading ${voicePct}%` : voiceState === 'failed' ? 'Voice: on (recorded)' : 'Voice: on'; }
+  function showVoice() { $('voice').textContent = bot.voice === 'off' ? 'Voice: off' : bot.voice === 'gent' ? 'Voice: Gent' : voiceState === 'loading' ? `Voice: Jenny ${voicePct}%` : voiceState === 'failed' ? 'Voice: Jenny (recorded)' : 'Voice: Jenny'; }
+  function setVoice(v) {
+    bot.setVoice(v); showVoice();
+    if (playing) return;
+    lastChat = Date.now(); lobby(); if (v !== 'off') bot.say(line('hello'), { move: 'boing' });
+  }
   function greet() { if (!playing && netOk) bot.say(line('hello'), { move: 'boing' }); }
-  $('voice').onclick = () => { bot.toggleVoice(); showVoice(); };
+  $('voice').onclick = () => setVoice(VOICES[(VOICES.indexOf(bot.voice) + 1) % VOICES.length]);
   showVoice();
   $('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {});
   $('skip').onclick = () => control('skip');
@@ -169,7 +174,7 @@ export function startHost(app) {
     $('go').onclick = () => control('start');
     bot.place();
     strip();
-    const view = { type: 'lobby', cfg: { ...cfg }, need, games: GAMES.map(({ id, name, blurb, color }) => ({ id, name, blurb, color })), lengths: Object.keys(LENGTHS), paces: Object.keys(PACES), captain: captain()?.name };
+    const view = { type: 'lobby', cfg: { ...cfg, voice: bot.voice }, voices: VOICES, need, games: GAMES.map(({ id, name, blurb, color }) => ({ id, name, blurb, color })), lengths: Object.keys(LENGTHS), paces: Object.keys(PACES), captain: captain()?.name };
     here.forEach(p => { if (JSON.stringify(p.view) !== JSON.stringify(view)) setView(p, view); });
   }
 
@@ -182,6 +187,7 @@ export function startHost(app) {
     if (action === 'game' && GAMES.some(g => g.id === value)) cfg.game = value;
     else if (action === 'length' && value in LENGTHS) cfg.length = value;
     else if (action === 'pace' && value in PACES) cfg.pace = value;
+    else if (action === 'voice' && VOICES.includes(value)) { setVoice(value); return; }
     else if (action === 'start') { play(); return; }
     else return;
     store.set('gn-cfg', cfg); lobby();

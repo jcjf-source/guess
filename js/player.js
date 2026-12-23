@@ -139,7 +139,7 @@ export function startPlayer(app, code) {
     lobby: {
       html: (v, m) => !m.cap ? h`<div class="wait">${poker}<h1>You're in, ${m.me.name}!</h1><p>${v.captain} is choosing the game.</p></div>`
         : h`<h2>You're in charge. Pick a game</h2><div class="games">${v.games.map(g => h`<button class="game" data-set="game" data-v="${g.id}" aria-pressed="${g.id === v.cfg.game}" style="--c:${g.color}"><b>${g.name}</b><span>${g.blurb}</span></button>`)}</div>
-          ${[['length', 'Length', v.lengths], ['pace', 'Timers', v.paces]].map(([key, label, opts]) => h`<div class="opt"><span>${label}</span><div class="seg">${opts.map(o => h`<button data-set="${key}" data-v="${o}" aria-pressed="${v.cfg[key] === o}">${o}</button>`)}</div></div>`)}
+          ${[['length', 'Length', v.lengths], ['pace', 'Timers', v.paces], ['voice', 'Voice', v.voices]].map(([key, label, opts]) => h`<div class="opt"><span>${label}</span><div class="seg">${opts.map(o => h`<button data-set="${key}" data-v="${o}" aria-pressed="${v.cfg[key] === o}">${o}</button>`)}</div></div>`)}
           <button class="btn big" id="go" ${v.need > 0 ? 'disabled' : ''}>${v.need > 0 ? `Needs ${v.need} more` : 'Start'}</button>${poker}`,
       wire: () => { app.querySelectorAll('[data-set]').forEach(b => b.onclick = () => ctl(b.dataset.set, b.dataset.v)); if ($('#go')) $('#go').onclick = () => ctl('start');
         $('#poke').onclick = () => { if (conn?.open) conn.send({ t: 'poke' }); $('#poke').animate([{ transform: 'scale(1.25,.7)' }, { transform: 'scale(.85,1.2)' }, { transform: 'none' }], 350); }; },
